@@ -1,16 +1,23 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 import sqlite3
 from typing import List
 
 from app.database import get_db_connection
 from app.controllers.product_controller import ProductController
-from app.views import ProductResponse, ProductCreate , ProductUpdate
+from app.views import ProductResponse, ProductCreate, ProductUpdate
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
 @router.get("/", response_model=List[ProductResponse])
 def get_products(db: sqlite3.Connection = Depends(get_db_connection)):
     return ProductController.list_products(db)
+
+@router.get("/search", response_model=List[ProductResponse])
+def search_products(
+    name: str = Query(..., min_length=1, description="Texto parcial del producto a buscar"),
+    db: sqlite3.Connection = Depends(get_db_connection)
+):
+    return ProductController.search_products(db, name)
 
 @router.get("/{product_id}", response_model=ProductResponse)
 def get_product(product_id: int, db: sqlite3.Connection = Depends(get_db_connection)):
