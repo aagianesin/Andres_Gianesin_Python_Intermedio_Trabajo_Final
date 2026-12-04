@@ -11,6 +11,11 @@ class ProductController:
         return [dict(row) for row in rows]
 
     @staticmethod
+    def search_products(conn: sqlite3.Connection, name: str):
+        rows = ProductModel.search_by_name(conn, name)
+        return [dict(row) for row in rows]
+
+    @staticmethod
     def get_product(conn: sqlite3.Connection, product_id: int):
         row = ProductModel.get_by_id(conn, product_id)
         if not row:
@@ -22,11 +27,11 @@ class ProductController:
 
     @staticmethod
     def create_product(conn: sqlite3.Connection, date: ProductCreate):
-        new_id = ProductModel.create(conn, date.name ,date.price ,date.stock)
-        return{**date.model_dump(), "id": new_id}
+        new_id = ProductModel.create(conn, date.name, date.price, date.stock)
+        return {**date.model_dump(), "id": new_id}
 
     @staticmethod
-    def update_product(conn: sqlite3.Connection, product_id: int ,date: ProductUpdate):
+    def update_product(conn: sqlite3.Connection, product_id: int, date: ProductUpdate):
         update = ProductModel.update(conn, product_id, date.name, date.price, date.stock)
         if not update:
             raise HTTPException(
@@ -39,8 +44,8 @@ class ProductController:
     def delete_product(conn: sqlite3.Connection, product_id: int):
         delete = ProductModel.delete(conn, product_id)
         if not delete:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail=f"Producto con ID {product_id} no se encuentra."
-                    )
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Producto con ID {product_id} no se encuentra."
+            )
         return {"detail": "Producto eliminado exitosamente"}
