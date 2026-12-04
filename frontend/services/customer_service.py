@@ -15,6 +15,16 @@ class CustomerService:
             return None, f"Error de red: {e}"
 
     @staticmethod
+    def search_by_email(email: str) -> Tuple[Optional[Dict], Optional[str]]:
+        try:
+            res = requests.get(f"{API_CUSTOMERS_URL}/search", params={"email": email}, timeout=5)
+            if res.status_code == 200:
+                return res.json(), None
+            return None, res.json().get("detail", "Cliente no encontrado")
+        except requests.exceptions.RequestException as e:
+            return None, f"Error de red: {e}"
+
+    @staticmethod
     def create(name: str, email: str, phone: str) -> Tuple[Optional[Dict], Optional[str]]:
         try:
             res = requests.post(f"{API_CUSTOMERS_URL}/", json={"name": name, "email": email, "phone": phone}, timeout=5)
