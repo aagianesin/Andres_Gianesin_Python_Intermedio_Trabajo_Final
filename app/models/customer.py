@@ -10,9 +10,18 @@ class CustomerModel:
         return cursor.fetchall()
 
     @staticmethod
+    def get_by_email(conn: sqlite3.Connection, email: str) -> Optional[sqlite3.Row]:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id, name, email, phone FROM customers WHERE LOWER(email) = LOWER(?)",
+            (email.strip(),)
+        )
+        return cursor.fetchone()
+
+    @staticmethod
     def create(conn: sqlite3.Connection, name: str, email: Optional[str], phone: Optional[str]) -> int:
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO customers (name,email, phone) VALUES (?,?,?)", (name,email, phone))
+        cursor.execute("INSERT INTO customers (name, email, phone) VALUES (?,?,?)", (name, email, phone))
         conn.commit()
         return cursor.lastrowid
 
